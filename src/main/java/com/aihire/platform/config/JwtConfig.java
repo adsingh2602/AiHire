@@ -10,11 +10,14 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 @Configuration
 public class JwtConfig {
 
+    private static final String SECRET =
+            "my-super-secret-key-my-super-secret-key"; // SAME as JwtUtil
+
     @Bean
     public JwtDecoder jwtDecoder() {
         return NimbusJwtDecoder.withSecretKey(
                 new SecretKeySpec(
-                        "my-secret-key-my-secret-key".getBytes(),
+                        SECRET.getBytes(),
                         "HmacSHA256"
                 )
         ).build();
