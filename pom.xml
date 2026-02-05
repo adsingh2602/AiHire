@@ -27,8 +27,8 @@
 		<url/>
 	</scm>
 	<properties>
-		<java.version>17</java.version>
-		<spring-ai.version>0.8.1</spring-ai.version>
+		<java.version>23</java.version>
+<!--		<spring-ai.version>0.8.1</spring-ai.version>-->
 	</properties>
 
 
@@ -44,18 +44,12 @@
 <!--		</dependencies>-->
 <!--	</dependencyManagement>-->
 
-
-<!--	<repositories>-->
-<!--		<repository>-->
-<!--			<id>spring-milestones</id>-->
-<!--			<name>Spring Milestones</name>-->
-<!--			<url>https://repo.spring.io/milestone</url>-->
-<!--			<snapshots>-->
-<!--				<enabled>false</enabled>-->
-<!--			</snapshots>-->
-<!--		</repository>-->
-<!--	</repositories>-->
-
+	<repositories>
+		<repository>
+			<id>spring-milestones</id>
+			<url>https://repo.spring.io/milestone</url>
+		</repository>
+	</repositories>
 
 
 	<dependencies>
@@ -98,11 +92,22 @@
 			<version>2.5.0</version>
 		</dependency>
 
-		<!-- Spring AI (OpenAI) -->
-<!--		<dependency>-->
-<!--			<groupId>org.springframework.ai</groupId>-->
-<!--			<artifactId>spring-ai-openai-spring-boot-starter</artifactId>-->
-<!--		</dependency>-->
+		<!-- Spring AI OpenAI -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-openai</artifactId>
+			<version>0.8.1</version>
+		</dependency>
+
+
+
+		<!-- PDF Text Extraction -->
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>2.0.30</version>
+		</dependency>
+
 
 		<!-- Lombok -->
 		<dependency>

@@ -1,12 +1,13 @@
 package com.aihire.platform.resume;
 
-import com.aihire.platform.resume.ResumeEntity;
-import com.aihire.platform.resume.ResumeRepository;
+import com.aihire.platform.ai.service.AiResumeParserService;
+import com.aihire.platform.ai.service.ResumeTextExtractor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.nio.file.*;
 import java.time.Instant;
 import java.util.UUID;
@@ -16,8 +17,10 @@ import java.util.UUID;
 public class ResumeService {
 
     private final ResumeRepository resumeRepository;
+    private final ResumeTextExtractor extractor;
+    private final AiResumeParserService aiParser;
 
-    public void uploadResume(MultipartFile file, Authentication authentication) {
+    public ResumeEntity uploadResume(MultipartFile file, Authentication authentication) {
 
         UUID userId = UUID.fromString(authentication.getName());
 
@@ -28,17 +31,35 @@ public class ResumeService {
             Path filePath = dir.resolve(file.getOriginalFilename());
             Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
-            ResumeEntity resume = new ResumeEntity();
-            resume.setUserId(userId);
-            resume.setFileName(file.getOriginalFilename());
-            resume.setFileType(file.getContentType());
-            resume.setFilePath(filePath.toString());
-            resume.setUploadedAt(Instant.now());
+            ResumeEntity resume = ResumeEntity.builder()
+                    .userId(userId)
+                    .fileName(file.getOriginalFilename())
+                    .fileType(file.getContentType())
+                    .filePath(filePath.toString())
+                    .uploadedAt(Instant.now())
+                    .build();
 
-            resumeRepository.save(resume);
+            return resumeRepository.save(resume);
 
         } catch (Exception e) {
             throw new RuntimeException("Resume upload failed", e);
         }
+    }
+
+    public String analyze(UUID id) {
+
+        ResumeEntity resume = resumeRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Resume not found"));
+
+        File file = new File(resume.getFilePath());
+
+        String text = extractor.extractText(file);
+
+        String aiJson = aiParser.analyze(text);
+
+        resume.setParsedJson(aiJson);
+        resumeRepository.save(resume);
+
+        return aiJson;
     }
 }
