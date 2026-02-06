@@ -42,11 +42,6 @@ Resume:
 
         String prompt = String.format(PROMPT, text);
 
-        try {
-            return chatClient.call(prompt);
-        } catch (Exception e) {
-            // retry once
-            return chatClient.call(prompt);
-        }
+        return chatClient.call(prompt);
     }
 }

@@ -48,18 +48,31 @@ public class ResumeService {
 
     public String analyze(UUID id) {
 
-        ResumeEntity resume = resumeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Resume not found"));
+        try {
+            ResumeEntity resume = resumeRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("Resume not found"));
 
-        File file = new File(resume.getFilePath());
+            File file = new File(resume.getFilePath());
 
-        String text = extractor.extractText(file);
+            if (!file.exists()) {
+                throw new RuntimeException("Resume file not found on disk: " + file.getAbsolutePath());
+            }
 
-        String aiJson = aiParser.analyze(text);
+            String text = extractor.extractText(file);
 
-        resume.setParsedJson(aiJson);
-        resumeRepository.save(resume);
+            System.out.println("PDF text length = " + text.length());
 
-        return aiJson;
+            String aiJson = aiParser.analyze(text);
+
+            resume.setParsedJson(aiJson);
+            resumeRepository.save(resume);
+
+            return aiJson;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw e;
+        }
     }
+
 }
