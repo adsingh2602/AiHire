@@ -30,50 +30,18 @@ Resume:
 %s
 """;
 
-//    public String analyze(String text) {
-//
-//        if (text == null || text.isBlank()) {
-//            throw new RuntimeException("Resume text is empty");
-//        }
-//
-//        if (text.length() > 12000) {
-//            text = text.substring(0, 12000);
-//        }
-//
-//        String prompt = String.format(PROMPT, text);
-//
-//        return chatClient.call(prompt);
-//    }
-
     public String analyze(String text) {
 
         if (text == null || text.isBlank()) {
             throw new RuntimeException("Resume text is empty");
         }
 
-        if (text.length() > 12000) {
-            text = text.substring(0, 12000);
+        if (text.length() > 10000) {
+            text = text.substring(0, 10000);
         }
 
-        String prompt = String.format(PROMPT, text);
+        String prompt = PROMPT.formatted(text);
 
-        try {
-            return chatClient.call(prompt);
-        } catch (Exception e) {
-
-            return """
-            {
-              "skills": ["Java","Spring Boot"],
-              "primary_role": "Backend Developer",
-              "years_experience": 2,
-              "education": "B.Tech",
-              "strengths": ["API Development"],
-              "skill_gaps": ["Advanced System Design"],
-              "seniority_level": "Junior",
-              "confidence_score": 0.65
-            }
-            """;
-        }
+        return chatClient.call(prompt);
     }
-
 }
