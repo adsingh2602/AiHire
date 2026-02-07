@@ -1,14 +1,14 @@
 package com.aihire.platform.ai.service;
 
+import com.aihire.platform.ai.GroqClient;
 import lombok.RequiredArgsConstructor;
-import org.springframework.ai.openai.OpenAiChatClient;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class AiResumeParserService {
 
-    private final OpenAiChatClient chatClient;
+    private final GroqClient groqClient;
 
     private static final String PROMPT = """
 You are an expert technical recruiter.
@@ -42,6 +42,6 @@ Resume:
 
         String prompt = PROMPT.formatted(text);
 
-        return chatClient.call(prompt);
+        return groqClient.chat(prompt);
     }
 }

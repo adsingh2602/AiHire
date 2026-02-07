@@ -1,5 +1,6 @@
 package com.aihire.platform.interview.service;
 
+import com.aihire.platform.ai.GroqClient;
 import com.aihire.platform.interview.entity.InterviewResult;
 import com.aihire.platform.interview.repository.InterviewResultRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -16,25 +17,46 @@ public class InterviewEvaluationService {
 
     private final InterviewResultRepository repository;
     private final ObjectMapper mapper;
+    private final GroqClient groqClient;
 
     public InterviewResult evaluate(UUID sessionId, Object answers) {
 
-        // 👉 Replace this block with your Groq / OpenAI call
-        Map<String,Object> fakeAiResponse = Map.of(
-                "technical_score", 8,
-                "communication_score", 7,
-                "hire_recommendation", "YES",
-                "summary", "Strong fundamentals, good clarity"
-        );
-
         try {
+
+            String answersJson = mapper.writeValueAsString(answers);
+
+            String prompt = """
+You are an expert technical interviewer.
+
+Evaluate candidate answers and return ONLY JSON:
+
+{
+ "technical_score": number,
+ "communication_score": number,
+ "strengths": [],
+ "weaknesses": [],
+ "improvements": [],
+ "hire_recommendation": "YES or NO"
+}
+
+Answers:
+""" + answersJson;
+
+            String aiResponse = groqClient.chat(prompt);
+
+            Map<String,Object> parsed =
+                    mapper.readValue(aiResponse, Map.class);
+
             InterviewResult result = InterviewResult.builder()
                     .sessionId(sessionId)
-                    .answersJson(mapper.writeValueAsString(answers))
-                    .evaluationJson(mapper.writeValueAsString(fakeAiResponse))
-                    .technicalScore(8.0)
-                    .communicationScore(7.0)
-                    .hireRecommendation("YES")
+                    .answersJson(answersJson)
+                    .evaluationJson(aiResponse)
+                    .technicalScore(
+                            Double.valueOf(parsed.get("technical_score").toString()))
+                    .communicationScore(
+                            Double.valueOf(parsed.get("communication_score").toString()))
+                    .hireRecommendation(
+                            parsed.get("hire_recommendation").toString())
                     .createdAt(Instant.now())
                     .build();
 
@@ -44,4 +66,5 @@ public class InterviewEvaluationService {
             throw new RuntimeException(e);
         }
     }
+
 }

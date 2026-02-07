@@ -1,5 +1,6 @@
 package com.aihire.platform.matching.service;
 
+import com.aihire.platform.ai.GroqClient;
 import com.aihire.platform.matching.entity.JobMatch;
 import com.aihire.platform.matching.repository.JobMatchRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -16,22 +17,38 @@ public class MatchingService {
 
     private final JobMatchRepository repository;
     private final ObjectMapper mapper;
+    private final GroqClient groqClient;
 
     public JobMatch match(UUID resumeId, UUID jobId) {
 
-        // 👉 Replace with AI call
-        Map<String,Object> fake = Map.of(
-                "match_score", 82,
-                "missing_skills", new String[]{"Docker"},
-                "fit_summary", "Good backend fit"
-        );
-
         try {
+
+            String prompt = """
+You are a recruiter AI.
+
+Return ONLY JSON:
+
+{
+ "match_score": number,
+ "missing_skills": [],
+ "fit_summary": ""
+}
+
+Resume ID: %s
+Job ID: %s
+""".formatted(resumeId, jobId);
+
+            String aiResponse = groqClient.chat(prompt);
+
+            Map<String,Object> parsed =
+                    mapper.readValue(aiResponse, Map.class);
+
             JobMatch match = JobMatch.builder()
                     .resumeId(resumeId)
                     .jobId(jobId)
-                    .matchScore(82.0)
-                    .matchJson(mapper.writeValueAsString(fake))
+                    .matchScore(
+                            Double.valueOf(parsed.get("match_score").toString()))
+                    .matchJson(aiResponse)
                     .createdAt(Instant.now())
                     .build();
 
@@ -41,4 +58,5 @@ public class MatchingService {
             throw new RuntimeException(e);
         }
     }
+
 }

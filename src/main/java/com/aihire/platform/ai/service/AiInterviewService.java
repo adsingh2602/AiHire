@@ -1,14 +1,14 @@
 package com.aihire.platform.ai.service;
 
+import com.aihire.platform.ai.GroqClient;
 import lombok.RequiredArgsConstructor;
-import org.springframework.ai.chat.ChatClient;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class AiInterviewService {
 
-    private final ChatClient chatClient;
+    private final GroqClient groqClient;
 
     private static final String PROMPT = """
 Generate 5 technical interview questions in JSON.
@@ -28,6 +28,6 @@ Experience: %d years
 
     public String generate(String title, String skills, int exp) {
         String prompt = PROMPT.formatted(title, skills, exp);
-        return chatClient.call(prompt);
+        return groqClient.chat(prompt);
     }
 }
