@@ -1,5 +1,7 @@
-package com.aihire.platform.interview;
+package com.aihire.platform.interview.controller;
 
+import com.aihire.platform.interview.entity.InterviewSessionEntity;
+import com.aihire.platform.interview.service.InterviewService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;

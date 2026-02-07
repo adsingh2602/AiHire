@@ -1,6 +1,8 @@
-package com.aihire.platform.interview;
+package com.aihire.platform.interview.service;
 
 import com.aihire.platform.ai.service.AiInterviewService;
+import com.aihire.platform.interview.entity.InterviewSessionEntity;
+import com.aihire.platform.interview.repository.InterviewRepository;
 import com.aihire.platform.job.JobEntity;
 import com.aihire.platform.job.JobRepository;
 import lombok.RequiredArgsConstructor;

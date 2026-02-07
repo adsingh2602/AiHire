@@ -1,32 +1,29 @@
-package com.aihire.platform.interview;
+package com.aihire.platform.matching.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "interview_sessions")
 @Getter
 @Setter
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class InterviewSessionEntity {
+@Builder
+public class JobMatch {
 
     @Id
     @GeneratedValue
     private UUID id;
 
+    private UUID resumeId;
     private UUID jobId;
 
-    private UUID candidateId;
+    private Double matchScore;
 
     @Column(columnDefinition = "TEXT")
-    private String questionsJson;
+    private String matchJson;
 
     private Instant createdAt;
-
-    private String status;
 }
