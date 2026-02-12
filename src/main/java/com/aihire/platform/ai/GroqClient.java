@@ -15,8 +15,9 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class GroqClient {
 
-    @Value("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")
+    @Value("${groq.api.key}")
     private String apiKey;
+
 
     private final ObjectMapper mapper;
     private final RestTemplate restTemplate = new RestTemplate();
